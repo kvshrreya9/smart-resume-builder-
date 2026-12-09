@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProFolio Pro — Smart Resume Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Navbar (Hidden on Print) -->
+  <header class="app-header no-print">
+    <div class="brand">
+      <div class="brand-logo">PF</div>
+      <div>
+        <h1>ProFolio <span class="pro-tag">PRO</span></h1>
+        <span class="badge">Smart Resume & ATS Studio</span>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <div class="control-group">
+        <label for="template-select">Template</label>
+        <select id="template-select">
+          <option value="modern">Modern Executive</option>
+          <option value="sidebar">Sidebar Split Pro</option>
+          <option value="classic">Classic Academic</option>
+          <option value="minimal">Minimalist Tech</option>
+          <option value="creative">Creative Banner</option>
+          <option value="compact">Compact Two-Column</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="font-select">Font</label>
+        <select id="font-select">
+          <option value="inter">Inter (Clean Sans)</option>
+          <option value="jakarta">Plus Jakarta (Modern)</option>
+          <option value="serif">Merriweather (Serif)</option>
+          <option value="mono">JetBrains (Tech)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="accent-color">Accent</label>
+        <input type="color" id="accent-color" value="#1e40af" title="Choose Accent Color" />
+      </div>
+
+      <button type="button" id="load-sample-btn" class="btn btn-secondary" title="Fill with sample engineering resume">
+        Load Sample
+      </button>
+      <button type="button" id="export-json-btn" class="btn btn-secondary" title="Backup your resume data as JSON">
+        Export JSON
+      </button>
+      <label for="import-json-input" class="btn btn-secondary file-label" title="Restore from JSON backup">
+        Import JSON
+        <input type="file" id="import-json-input" accept=".json" hidden />
+      </label>
+      <button type="button" id="print-btn" class="btn btn-primary">
+        Download PDF / Print
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left Column: Editor & Smart Assistant -->
+    <aside class="editor-panel no-print">
+      <!-- Smart Score & ATS Keyword Analyzer Card -->
+      <section class="smart-card">
+        <div class="smart-header">
+          <div>
+            <h3>Smart Resume Score</h3>
+            <p class="muted-text">Real-time ATS readiness & impact audit</p>
+          </div>
+          <div class="score-ring" id="score-badge">0%</div>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="score-bar" style="width: 0%;"></div>
+        </div>
+        <ul class="smart-tips" id="smart-tips"></ul>
+
+        <details class="ats-matcher">
+          <summary>ATS Job Description Keyword Matcher</summary>
+          <div class="ats-body">
+            <textarea id="jd-input" rows="3" placeholder="Paste target job description here to extract keywords and check match rate..."></textarea>
+            <div class="ats-actions">
+              <button type="button" id="analyze-jd-btn" class="btn btn-small btn-primary">Analyze Keywords</button>
+              <span id="ats-match-rate" class="muted-text"></span>
+            </div>
+            <div id="ats-results" class="ats-results"></div>
+          </div>
+        </details>
+      </section>
+
+      <!-- Editor Tabs -->
+      <nav class="editor-tabs">
+        <button class="tab-btn active" data-tab="basics">Basics & Photo</button>
+        <button class="tab-btn" data-tab="experience">Experience</button>
+        <button class="tab-btn" data-tab="projects">Projects</button>
+        <button class="tab-btn" data-tab="education">Education</button>
+        <button class="tab-btn" data-tab="skills">Skills & Layout</button>
+      </nav>
+
+      <!-- Form Sections -->
+      <form id="resume-form" autocomplete="off">
+        <!-- TAB 1: BASICS & PROFILE PIC -->
+        <div class="tab-content active" id="tab-basics">
+          <!-- Profile Picture Uploader -->
+          <div class="photo-uploader-card">
+            <div class="photo-preview-box" id="editor-photo-preview">
+              <span>No Photo</span>
+            </div>
+            <div class="photo-controls">
+              <label class="photo-title">Profile Photo (Optional)</label>
+              <p class="muted-text">Auto-compressed for fast local saving & crisp A4 printing.</p>
+              <div class="photo-btn-row">
+                <label for="photo-upload-input" class="btn btn-small btn-primary">
+                  Upload Photo
+                  <input type="file" id="photo-upload-input" accept="image/*" hidden />
+                </label>
+                <select id="photo-shape-select" class="mini-select" title="Photo Frame Shape">
+                  <option value="circle">Circle</option>
+                  <option value="rounded">Rounded Square</option>
+                  <option value="square">Square</option>
+                </select>
+                <button type="button" id="remove-photo-btn" class="btn btn-small btn-secondary">Remove</button>
+              </div>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="show-photo-toggle" checked />
+                <span>Show photo on resume</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>Full Name</label>
+              <input type="text" id="fullName" placeholder="e.g., Shrreya K V" />
+            </div>
+            <div class="form-group full">
+              <label>Professional Headline / Role</label>
+              <input type="text" id="headline" placeholder="e.g., Full-Stack Software Engineer | React, Python & Cloud" />
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="email" placeholder="name@example.com" />
+            </div>
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="text" id="phone" placeholder="+91 98765 43210" />
+            </div>
+            <div class="form-group">
+              <label>Location</label>
+              <input type="text" id="location" placeholder="Chennai, India" />
+            </div>
+            <div class="form-group">
+              <label>Portfolio / Website</label>
+              <input type="text" id="website" placeholder="https://yourportfolio.dev" />
+            </div>
+            <div class="form-group">
+              <label>LinkedIn URL</label>
+              <input type="text" id="linkedin" placeholder="linkedin.com/in/username" />
+            </div>
+            <div class="form-group">
+              <label>GitHub URL</label>
+              <input type="text" id="github" placeholder="github.com/username" />
+            </div>
+            <div class="form-group full">
+              <div class="label-row">
+                <label>Professional Summary</label>
+                <button type="button" class="link-btn" id="smart-summary-btn">+ Auto-Generate Summary</button>
+              </div>
+              <textarea id="summary" rows="4" placeholder="Concise 2–3 sentence overview of your core strengths, measurable impact, and career focus..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: EXPERIENCE -->
+        <div class="tab-content" id="tab-experience">
+          <div class="section-toolbar">
+            <span class="muted-text">Reorder entries with ↑ ↓ and quantify impact with metrics</span>
+            <button type="button" class="btn btn-small btn-primary" id="add-exp-btn">+ Add Role</button>
+          </div>
+          <div class="verb-bank">
+            <span>Power Verbs:</span>
+            <button type="button" class="verb-chip">Architected</button>
+            <button type="button" class="verb-chip">Engineered</button>
+            <button type="button" class="verb-chip">Optimized</button>
+            <button type="button" class="verb-chip">Spearheaded</button>
+            <button type="button" class="verb-chip">Automated</button>
+            <button type="button" class="verb-chip">Reduced</button>
+          </div>
+          <div id="experience-list" class="dynamic-list"></div>
+        </div>
+
+        <!-- TAB 3: PROJECTS -->
+        <div class="tab-content" id="tab-projects">
+          <div class="section-toolbar">
+            <span class="muted-text">Highlight key builds, hackathons, or research prototypes</span>
+            <button type="button" class="btn btn-small btn-primary" id="add-proj-btn">+ Add Project</button>
+          </div>
+          <div id="projects-list" class="dynamic-list"></div>
+        </div>
+
+        <!-- TAB 4: EDUCATION -->
+        <div class="tab-content" id="tab-education">
+          <div class="section-toolbar">
+            <span class="muted-text">Degrees, CGPA/percentage, and academic milestones</span>
+            <button type="button" class="btn btn-small btn-primary" id="add-edu-btn">+ Add Education</button>
+          </div>
+          <div id="education-list" class="dynamic-list"></div>
+        </div>
+
+        <!-- TAB 5: SKILLS, SECTIONS & LAYOUT -->
+        <div class="tab-content" id="tab-skills">
+          <div class="form-group">
+            <label>Skills Display Style</label>
+            <select id="skills-style-select" class="full-select">
+              <option value="pills">Modern Tag Pills</option>
+              <option value="categorized">Grouped / Clean Comma List</option>
+              <option value="bars">Visual Proficiency Bars (use Skill:90 format)</option>
+            </select>
+            <span class="muted-text">Tip: For proficiency bars, write e.g. <code>React:90, Python:85, SQL:80</code></span>
+          </div>
+
+          <div class="form-group">
+            <label>Technical & Core Skills (Comma-separated)</label>
+            <textarea id="skillsInput" rows="3" placeholder="JavaScript:90, React:88, Python:92, Flask:85, PostgreSQL:80, Git:90"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Certifications & Achievements (One per line)</label>
+            <textarea id="achievementsInput" rows="4" placeholder="1st Place — National Web Hackathon 2026&#10;AWS Certified Cloud Practitioner"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Languages (Comma-separated)</label>
+            <input type="text" id="languagesInput" placeholder="English (Fluent), Hindi (Fluent), Tamil (Native)" />
+          </div>
+
+          <!-- Section Order & Visibility Customizer -->
+          <div class="layout-box">
+            <label>Section Order & Visibility</label>
+            <p class="muted-text">Move sections up/down or toggle visibility on your resume.</p>
+            <div id="section-order-list" class="section-order-list"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="density-select">Page Spacing Density</label>
+            <select id="density-select" class="full-select">
+              <option value="comfortable">Comfortable (Standard)</option>
+              <option value="compact">Compact (Fit More Content on 1 Page)</option>
+              <option value="spacious">Spacious (Executive Breathing Room)</option>
+            </select>
+          </div>
+
+          <div class="danger-zone">
+            <button type="button" id="reset-btn" class="btn btn-danger-outline">Clear All Data</button>
+          </div>
+        </div>
+      </form>
+    </aside>
+
+    <!-- Right Column: Live A4 Paper Preview -->
+    <section class="preview-panel">
+      <div class="preview-toolbar no-print">
+        <div class="preview-meta">
+          <span class="autosave-status" id="autosave-status">All changes saved locally</span>
+          <span class="word-counter" id="word-counter">0 words</span>
+        </div>
+        <div class="zoom-controls">
+          <button type="button" id="zoom-out" class="btn-icon" title="Zoom Out">−</button>
+          <span id="zoom-level">100%</span>
+          <button type="button" id="zoom-in" class="btn-icon" title="Zoom In">+</button>
+        </div>
+      </div>
+
+      <div class="paper-wrapper">
+        <article id="resume-preview" class="resume-sheet template-modern font-inter density-comfortable">
+          <!-- Dynamically rendered by app.js -->
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
